@@ -6,3 +6,4 @@ plotly
 #notebook
 scikit-learn
 pypandoc
+tabulate

@@ -1,123 +1,103 @@
 import os
-import matplotlib.pyplot as plt
-import seaborn as sns
 import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
 from simulation_model import monte_carlo_simulation
-
-# ==========================================
-# PATHS & SETUP
-# ==========================================
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))  # dossier src/
-DASHBOARD_DIR = os.path.join(BASE_DIR, "..", "dashboards")
-
-os.makedirs(DASHBOARD_DIR, exist_ok=True)
+from simulation_poisson import monte_carlo_poisson
 
 
-# ==========================================
-# 1. Plot : Probabilités de victoire
-# ==========================================
-def plot_win_probabilities(prediction):
+# =====================================================================
+#   Fonction principale : génération des 3 graphiques
+# =====================================================================
+
+def generate_all_plots(
+    n_sims,
+    results_path,
+    qualified_path,
+    elo_override=None,
+    use_poisson=False,
+    output_dir="../dashboards"
+):
     """
-    prediction : Pandas Series
-    index = teams
-    values = probability from 0 to 1
+    Version compatible V1 (Elo) + V3 (Poisson)
+    --------------------------------------------------
+    - si use_poisson=True -> simulation Poisson
+    - sinon -> simulation Elo simple
+    - elo_override accepté même s'il n'est pas utilisé (clean API)
     """
-    plt.figure(figsize=(10, 8))
 
+    os.makedirs(output_dir, exist_ok=True)
+
+    # ===============================================================
+    # 1. Exécuter la simulation Monte Carlo (Elo OU Poisson)
+    # ===============================================================
+    if use_poisson:
+        # Fake attack/defense if Elo V1
+        elo_attack = {t: elo_override[t] + 30 for t in elo_override}
+        elo_defense = {t: elo_override[t] - 30 for t in elo_override}
+
+        mc_pred = monte_carlo_poisson(
+            n_sims=n_sims,
+            qualified_path=qualified_path,
+            elo_attack=elo_attack,
+            elo_defense=elo_defense
+        )
+    else:
+        mc_pred = monte_carlo_simulation(
+            n_sims=n_sims,
+            results_path=results_path,
+            qualified_path=qualified_path,
+            elo_override=elo_override
+        )
+
+    # ===============================================================
+    # 2. Graphique : Probabilités de victoire
+    # ===============================================================
+    plt.figure(figsize=(10, 6))
     sns.barplot(
-        x=prediction.values * 100,
-        y=prediction.index,
-        hue=prediction.index,       # correction warning Seaborn
-        palette="viridis",
-        dodge=False,
-        legend=False
+        x=mc_pred.index,
+        y=mc_pred.values * 100
     )
-
-    plt.xlabel("Probabilité de victoire (%)")
-    plt.ylabel("Équipe")
-    plt.title("Probabilités de gagner la prochaine CAN (Monte Carlo)")
-
-    for i, v in enumerate(prediction.values * 100):
-        plt.text(v + 0.5, i, f"{v:.1f}%", va="center")
+    plt.xticks(rotation=45)
+    plt.ylabel("Probabilité de victoire (%)")
+    plt.title("Probabilité de gagner la CAN (Monte Carlo)")
 
     plt.tight_layout()
-
-    # Save file
-    output_file = os.path.join(DASHBOARD_DIR, "prob_win.png")
-    plt.savefig(output_file)
+    plot_path_1 = os.path.join(output_dir, "prob_win.png")
+    plt.savefig(plot_path_1)
     plt.close()
 
-
-# ==========================================
-# 2. Plot : Distribution brute des champions
-# ==========================================
-def plot_champion_distribution(prediction):
-    plt.figure(figsize=(12, 6))
-
-    sns.barplot(
-        x=prediction.index,
-        y=prediction.values * 100,
-        hue=prediction.index,
-        palette="rocket",
-        dodge=False,
-        legend=False
-    )
-
-    plt.ylabel("Probabilité (%)")
-    plt.xlabel("Équipe")
-    plt.title("Distribution des champions – Simulation Monte Carlo")
-
-    plt.xticks(rotation=45, ha="right")
-    plt.tight_layout()
-
-    output_file = os.path.join(DASHBOARD_DIR, "champion_distribution.png")
-    plt.savefig(output_file)
-    plt.close()
-
-
-# ==========================================
-# 3. Plot : Probabilités cumulées
-# ==========================================
-def plot_cumulative_probabilities(prediction):
-    df = prediction.sort_values(ascending=False)
-    cum = df.cumsum() * 100
+    # ===============================================================
+    # 3. Graphique : Top 5 équipes
+    # ===============================================================
+    top5 = mc_pred.head(5)
 
     plt.figure(figsize=(10, 6))
-    plt.plot(cum.values, marker="o")
-
-    plt.title("Probabilités cumulées – Concentration de la compétition")
-    plt.xlabel("Rang des équipes")
-    plt.ylabel("Probabilité cumulée (%)")
-    plt.grid(True, linestyle="--", alpha=0.4)
+    sns.barplot(
+        x=top5.index,
+        y=top5.values * 100
+    )
+    plt.xticks(rotation=45)
+    plt.ylabel("Probabilité (%)")
+    plt.title("Top 5 — Favoris CAN")
 
     plt.tight_layout()
-
-    output_file = os.path.join(DASHBOARD_DIR, "cumulative_prob.png")
-    plt.savefig(output_file)
+    plot_path_2 = os.path.join(output_dir, "top5.png")
+    plt.savefig(plot_path_2)
     plt.close()
 
+    # ===============================================================
+    # 4. Graphique : Distribution complète
+    # ===============================================================
+    plt.figure(figsize=(10, 6))
+    sns.histplot(mc_pred.values * 100)
+    plt.xlabel("Probabilité (%)")
+    plt.title("Distribution des probabilités de victoire")
 
-# ==========================================
-# 4. Fonction globale : Générer tous les plots
-# ==========================================
-def generate_all_plots(n_sims=10000,
-                       results_path="../data/results.csv",
-                       qualified_path="../src/qualified_teams_next_can.json"):
+    plt.tight_layout()
+    plot_path_3 = os.path.join(output_dir, "distribution.png")
+    plt.savefig(plot_path_3)
+    plt.close()
 
-    print("🎯 Lancement des simulations Monte Carlo pour les graphiques...")
-    prediction = monte_carlo_simulation(
-        n_sims=n_sims,
-        results_path=results_path,
-        qualified_path=qualified_path
-    )
-
-    print("📊 Génération des graphiques...")
-
-    plot_win_probabilities(prediction)
-    plot_champion_distribution(prediction)
-    plot_cumulative_probabilities(prediction)
-
-    print("🎉 Graphiques générés dans /dashboards/")
-
-    return prediction
+    print(f"🎉 Graphiques générés dans {output_dir}/")

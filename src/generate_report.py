@@ -1,124 +1,188 @@
 import os
-from datetime import datetime
-
 import pandas as pd
+from datetime import datetime
+import json
 
-from src.plot_predictions import generate_all_plots
-from src.predict_weighted import predict_next_can
+from elo_weighted import compute_weighted_elo
+from predict_weighted import predict_next_can
+from simulation_model import monte_carlo_simulation
+from simulation_poisson import (
+    estimate_xg,
+    poisson_score_matrix,
+    match_probabilities_poisson,
+    monte_carlo_poisson
+)
 
 
 # ============================================================
-# 1. Fonction : générer le Markdown du rapport
+#         GENERATION DU RAPPORT MARKDOWN COMPLET
 # ============================================================
+
 def generate_markdown_report(
-    output_path="../report/can_prediction_report.md",
-    results_path="../data/results.csv",
-    qualified_path="../src/qualified_teams_next_can.json",
-    n_sims=10000,
+    output_path: str,
+    results_path: str,
+    qualified_path: str,
+    elo_override=None,
+    n_sims: int = 3000,
+    use_poisson: bool = False
 ):
     """
-    Génère un fichier Markdown de rapport complet :
-    - Méthodologie
-    - Probabilités
-    - Graphiques
+    Génère un rapport Markdown complet :
+    - Elo V1
+    - Probabilités initiales
+    - Simulation Monte Carlo (Elo ou Poisson)
+    - Section avancée Poisson (xG + matrices)
     """
 
-    # 1) Calculer probas et générer les graphiques
-    preds, final_elo, _ = predict_next_can(qualified_path, results_path)
+    # --------------------------------------------------------
+    # 1) Chargement qualifiés
+    # --------------------------------------------------------
+    with open(qualified_path, "r", encoding="utf-8") as f:
+        qualified_teams = json.load(f)["qualified_teams"]
 
-    # les graphes via le module précédent
-    mc_preds = generate_all_plots(n_sims, results_path, qualified_path)
+    # --------------------------------------------------------
+    # 2) Elo override ou recalcul Elo V1
+    # --------------------------------------------------------
+    if elo_override is None:
+        df = pd.read_csv(results_path)
+        df["date"] = pd.to_datetime(df["date"])
+        _, elo = compute_weighted_elo(df)
+    else:
+        elo = elo_override
 
-    # Création dossier
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    # --------------------------------------------------------
+    # 3) Softmax initial
+    # --------------------------------------------------------
+    softmax_pred, _, df = predict_next_can(
+        qualified_path=qualified_path,
+        results_path=results_path,
+        elo_override=elo
+    )
+    softmax_pred = softmax_pred.sort_values(by="probability_initial_estimate", ascending=False)
 
-    # 2) Construction du MD
+    # --------------------------------------------------------
+    # 4) Simulation Poisson OU Elo simple
+    # --------------------------------------------------------
+    if use_poisson:
+        # derive fake attack/defense ratings from Elo V1
+        elo_attack = {t: e + 30 for t, e in elo.items()}
+        elo_defense = {t: e - 30 for t, e in elo.items()}
+
+        mc_pred = monte_carlo_poisson(
+            n_sims=n_sims,
+            qualified_path=qualified_path,
+            elo_attack=elo_attack,
+            elo_defense=elo_defense
+        )
+    else:
+        mc_pred = monte_carlo_simulation(
+            n_sims=n_sims,
+            results_path=results_path,
+            qualified_path=qualified_path,
+            elo_override=elo
+        )
+
+
+    # ============================================================
+    #        ÉCRITURE DU RAPPORT MARKDOWN
+    # ============================================================
+
     with open(output_path, "w", encoding="utf-8") as f:
 
-        f.write(f"# 🔮 Rapport de Prédiction – CAN\n")
-        f.write(
-            f"**Date de génération :** {datetime.now().strftime('%Y-%m-%d %H:%M')}\n\n"
-        )
+        # HEADER
+        f.write("# 🏆 Rapport de Prédiction CAN — Version Poisson + Elo\n")
+        f.write(f"**Généré le :** {datetime.now().strftime('%Y-%m-%d %H:%M')}\n")
+        f.write("\n---\n\n")
 
-        f.write("## 🧠 Méthodologie\n")
-        f.write(
-            """
-Ce rapport utilise un modèle Elo pondéré appliqué à **toutes les rencontres internationales depuis la CAN 2015**.
+        # QUALIFIED
+        f.write("## 🌍 Équipes qualifiées\n")
+        for team in qualified_teams:
+            f.write(f"- {team}\n")
+        f.write("\n---\n\n")
 
-### Pondérations appliquées :
-- **Type de match** :
-  - Coupe du monde (phase finale) = K=50  
-  - CAN (phase finale) = K=40  
-  - Qualifications CAN/Mondial = K=25  
-  - Amicaux = K=10  
+        # ELO SECTION
+        f.write("## 📊 Classement Elo (Version 1)\n")
+        df_elo = pd.DataFrame({
+            "Team": list(elo.keys()),
+            "Elo": list(elo.values())
+        }).sort_values("Elo", ascending=False)
 
-- **Récence** :
-  - Un match récent compte beaucoup plus qu’un match ancien  
-  - Décroissance exponentielle : `exp(-(âge du match)/8)`  
-
-- **Simulation Monte Carlo** :
-  - Simulation de la **phase de groupes + éliminations directes**
-  - Format **officiel CAN (24 équipes)**
-  - **10 000 itérations**
-        \n"""
-        )
-
-        f.write("## 📊 Probabilités brutes issues du Elo pondéré\n")
-        f.write(preds.to_markdown(index=False))
-        f.write("\n\n")
-
-        f.write("## 🎲 Probabilités finales de victoire (Monte Carlo)\n")
-        mc_df = mc_preds.reset_index()
-        mc_df.columns = ["team", "probability"]
-
-        f.write(mc_df.to_markdown(index=False))
-        f.write("\n\n")
-
-        f.write("## 🏆 Visualisations principales\n")
-        f.write(
-            """
-### 1. Probabilités de victoire
-![](../dashboards/prob_win.png)
-
-### 2. Distribution des champions
-![](../dashboards/champion_distribution.png)
-
-### 3. Courbe cumulative
-![](../dashboards/cumulative_prob.png)
-
----
-        """
-        )
-
-        f.write("## 🧐 Interprétation automatique\n")
-        winner = mc_df.iloc[0]["team"]
-        prob = mc_df.iloc[0]["probability"] * 100
-
-        f.write(
-            f"""
-Selon le modèle, **la probabilité que *{winner}* remporte la prochaine CAN est de {prob:.1f}%**.
-
-Cela signifie que, dans **10 000 simulations**, *{winner}* a remporté le titre le plus souvent.
-
-Les équipes suivantes apparaissent régulièrement en demi-finales et finales, ce qui confirme leur stabilité :
-- {mc_df.iloc[1]['team']}  
-- {mc_df.iloc[2]['team']}  
-- {mc_df.iloc[3]['team']}  
-
-Les équipes avec un Elo élevé mais une variance plus forte en knockouts montrent souvent une dépendance au tirage ou un manque d'homogénéité dans les résultats.
-        """
-        )
-
+        f.write(df_elo.to_markdown(index=False))
         f.write("\n\n---\n")
-        f.write("## 📌 Synthèse \n")
-        f.write(
-            """
-- Le modèle combine rigueur statistique et réalisme footballistique  
-- Les résultats sont cohérents avec les performances récentes  
-- L’approche Monte Carlo capture les aléas du sport  
-- Ce modèle est adapté pour des analyses comparatives, dashboards ou contenu web  
-        """
-        )
 
-    print(f"📄 Rapport généré ici : {output_path}")
-    return output_path
+        # SOFTMAX SECTION
+        f.write("## 🔥 Probabilités initiales (Softmax Elo)\n")
+        df_softmax = pd.DataFrame({
+            "Team": softmax_pred["team"],
+            "Probability (%)": (softmax_pred["probability_initial_estimate"] * 100).round(2)
+        })
+
+        f.write(df_softmax.to_markdown(index=False))
+        f.write("\n\n---\n")
+
+        # MONTE CARLO SECTION
+        f.write(f"## 🎯 Monte Carlo ({'Poisson' if use_poisson else 'Elo simple'}) — {n_sims} simulations\n")
+
+        df_mc = pd.DataFrame({
+            "Team": mc_pred.index,
+            "Win Probability (%)": (mc_pred.values * 100).round(2)
+        })
+        f.write(df_mc.to_markdown(index=False))
+        f.write("\n\n---\n")
+
+        # ============================================================
+        #          SECTION AVANCÉE POISSON (si activé)
+        # ============================================================
+        if use_poisson:
+            f.write("## ⚽ Analyse Poisson avancée\n")
+            f.write("Cette section présente :\n")
+            f.write("- les xG estimés\n")
+            f.write("- les matrices de scores\n")
+            f.write("- les probabilités de Win/Draw/Loss\n\n")
+
+            # Sélection du top 2 pour l'analyse détaillée
+            top_teams = df_mc["Team"].values[:2]
+            A, B = top_teams[0], top_teams[1]
+
+            f.write(f"### 🔍 Match clé analysé : **{A} vs {B}**\n")
+
+            # Fake attack/defense (car Elo V1)
+            elo_attack = {t: e + 30 for t, e in elo.items()}
+            elo_defense = {t: e - 30 for t, e in elo.items()}
+
+            xg_A = estimate_xg(elo_attack[A], elo_defense[B])
+            xg_B = estimate_xg(elo_attack[B], elo_defense[A])
+
+            f.write(f"- xG {A} : **{xg_A:.2f}**\n")
+            f.write(f"- xG {B} : **{xg_B:.2f}**\n\n")
+
+            # Matrix
+            matrix = poisson_score_matrix(xg_A, xg_B)
+            df_matrix = pd.DataFrame(
+                matrix,
+                index=[f"{i} buts" for i in range(matrix.shape[0])],
+                columns=[f"{j} buts" for j in range(matrix.shape[1])]
+            )
+            f.write("#### 🧮 Matrice de scores probables (Poisson)\n")
+            f.write(df_matrix.to_markdown())
+            f.write("\n\n")
+
+            # Win/Draw/Loss
+            pA, pD, pB = match_probabilities_poisson(xg_A, xg_B)
+
+            f.write("#### 📈 Probabilités issues de Poisson\n")
+            f.write(f"- Victoire {A} : **{pA*100:.2f}%**\n")
+            f.write(f"- Match nul   : **{pD*100:.2f}%**\n")
+            f.write(f"- Victoire {B} : **{pB*100:.2f}%**\n\n")
+
+            f.write("---\n\n")
+
+        # END REPORT
+        f.write("### 🧠 Conclusion globale\n")
+        if use_poisson:
+            f.write("- Le modèle Poisson fournit une simulation basée sur des scores réalistes.\n")
+            f.write("- Les xG permettent une analyse plus fine que Elo simple.\n")
+        else:
+            f.write("- Simulation basée uniquement sur Elo classique.\n")
+
+    print(f"📄 Rapport généré : {output_path}")

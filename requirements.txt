@@ -6,3 +6,6 @@ plotly
 #notebook
 scikit-learn
 pypandoc
+xgboost
+tqdm
+streamlit

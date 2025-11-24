@@ -1,27 +1,63 @@
-# 🔮 Rapport de Prédiction – CAN
-**Date de génération :** 2025-11-24 17:53
+# 🔮 Rapport Prédictif CAN – Version 3.0.0
+**Date :** 2025-11-24 21:22
 
 ## 🧠 Méthodologie
 
-Ce rapport utilise un modèle Elo pondéré appliqué à **toutes les rencontres internationales depuis la CAN 2015**.
+Ce modèle combine **3 approches prédictives** :
 
-### Pondérations appliquées :
-- **Type de match** :
-  - Coupe du monde (phase finale) = K=50  
-  - CAN (phase finale) = K=40  
-  - Qualifications CAN/Mondial = K=25  
-  - Amicaux = K=10  
+### 1️⃣ Elo pondéré  
+Utilisé pour mesurer la force globale des équipes en tenant compte :
+- récence des matchs  
+- importance de la compétition  
+- marge de victoire  
 
-- **Récence** :
-  - Un match récent compte beaucoup plus qu’un match ancien  
-  - Décroissance exponentielle : `exp(-(âge du match)/8)`  
+### 2️⃣ Simulation Monte Carlo  
+- Simulation de **10 000 tournois**
+- Knockout complet (huitièmes, quarts, demies, finale)
+- Modélisation des aléas du football
 
-- **Simulation Monte Carlo** :
-  - Simulation de la **phase de groupes + éliminations directes**
-  - Format **officiel CAN (24 équipes)**
-  - **10 000 itérations**
-        
-## 📊 Probabilités brutes issues du Elo pondéré
+### 3️⃣ (Optionnel) Modèle Machine Learning  
+- XGBoost (meilleur modèle)
+- Random Forest
+- Logistic Regression (baseline)
+- Features utilisées :
+  - Elo pré-match
+  - Forme (5 derniers matchs)
+  - Buts marqués / encaissés glissants
+  - Type de tournoi
+  - Avantage domicile
+  - Différence d’Elo
+
+---
+## 📈 Classement Elo pondéré (équipes qualifiées)
+| team          |     elo |
+|:--------------|--------:|
+| Senegal       | 1717.71 |
+| Morocco       | 1716.28 |
+| Algeria       | 1669.29 |
+| Ivory Coast   | 1665.45 |
+| Egypt         | 1664.28 |
+| Nigeria       | 1650.42 |
+| Tunisia       | 1635.72 |
+| DR Congo      | 1629.4  |
+| South Africa  | 1615    |
+| Mali          | 1611.68 |
+| Burkina Faso  | 1610.55 |
+| Cape Verde    | 1601.31 |
+| Cameroon      | 1593.81 |
+| Angola        | 1551.88 |
+| Uganda        | 1529.66 |
+| Guinea        | 1528.4  |
+| Mozambique    | 1508.57 |
+| Gambia        | 1496.38 |
+| Libya         | 1487.92 |
+| Comoros       | 1485.79 |
+| Zambia        | 1475.5  |
+| Mauritania    | 1433.37 |
+| Guinea-Bissau | 1426.03 |
+| Tanzania      | 1421.61 |
+
+## 🎯 Probabilités initiales via Softmax Elo
 | team          |     elo |   probability_initial_estimate |
 |:--------------|--------:|-------------------------------:|
 | Senegal       | 1717.71 |                      0.0785508 |
@@ -49,65 +85,61 @@ Ce rapport utilise un modèle Elo pondéré appliqué à **toutes les rencontres
 | Guinea-Bissau | 1426.03 |                      0.0182716 |
 | Tanzania      | 1421.61 |                      0.0178726 |
 
-## 🎲 Probabilités finales de victoire (Monte Carlo)
+## 🤖 Simulation Monte Carlo – Modèle Machine Learning
 | team          |   probability |
 |:--------------|--------------:|
-| Morocco       |    0.150333   |
-| Senegal       |    0.145333   |
-| Algeria       |    0.0896667  |
-| Ivory Coast   |    0.0843333  |
-| Egypt         |    0.0823333  |
-| Nigeria       |    0.064      |
-| Tunisia       |    0.0586667  |
-| DR Congo      |    0.058      |
-| South Africa  |    0.044      |
-| Mali          |    0.044      |
-| Burkina Faso  |    0.0403333  |
-| Cameroon      |    0.034      |
-| Cape Verde    |    0.029      |
-| Angola        |    0.018      |
-| Guinea        |    0.0143333  |
-| Uganda        |    0.01       |
-| Libya         |    0.009      |
-| Mozambique    |    0.007      |
-| Gambia        |    0.00633333 |
-| Zambia        |    0.00433333 |
-| Comoros       |    0.00333333 |
-| Tanzania      |    0.00166667 |
-| Mauritania    |    0.001      |
-| Guinea-Bissau |    0.001      |
+| Senegal       |        0.149  |
+| Morocco       |        0.1436 |
+| Algeria       |        0.0884 |
+| Ivory Coast   |        0.0862 |
+| Egypt         |        0.0708 |
+| Nigeria       |        0.066  |
+| Tunisia       |        0.0572 |
+| DR Congo      |        0.0546 |
+| Burkina Faso  |        0.0444 |
+| South Africa  |        0.044  |
+| Mali          |        0.0422 |
+| Cape Verde    |        0.037  |
+| Cameroon      |        0.0308 |
+| Angola        |        0.0208 |
+| Uganda        |        0.0132 |
+| Guinea        |        0.0128 |
+| Libya         |        0.0092 |
+| Mozambique    |        0.0088 |
+| Gambia        |        0.0058 |
+| Comoros       |        0.0048 |
+| Zambia        |        0.0046 |
+| Mauritania    |        0.0022 |
+| Guinea-Bissau |        0.002  |
+| Tanzania      |        0.0016 |
 
-## 🏆 Visualisations principales
+## 🧐 Interprétation automatique
 
-### 1. Probabilités de victoire
+Selon les simulations réalisées (**3,000 itérations**),  
+➡️ **Senegal** ressort comme **favori à 14.90%**.
+
+Les autres équipes très performantes :
+- Morocco
+- Algeria
+- Ivory Coast
+
+---
+## 📊 Visualisations
+
+### 1. Probabilité de victoire du tournoi
 ![](../dashboards/prob_win.png)
 
-### 2. Distribution des champions
-![](../dashboards/champion_distribution.png)
+### 2. Distribution des vainqueurs simulés
+![](../dashboards/distribution.png)
 
-### 3. Courbe cumulative
-![](../dashboards/cumulative_prob.png)
-
----
-        ## 🧐 Interprétation automatique
-
-Selon le modèle, **la probabilité que *Morocco* remporte la prochaine CAN est de 15.0%**.
-
-Cela signifie que, dans **10 000 simulations**, *Morocco* a remporté le titre le plus souvent.
-
-Les équipes suivantes apparaissent régulièrement en demi-finales et finales, ce qui confirme leur stabilité :
-- Senegal  
-- Algeria  
-- Ivory Coast  
-
-Les équipes avec un Elo élevé mais une variance plus forte en knockouts montrent souvent une dépendance au tirage ou un manque d'homogénéité dans les résultats.
-        
+### 3. Top 5 favoris
+![](../dashboards/top5.png)
 
 ---
-## 📌 Synthèse 
+## 🏁 Conclusion
 
-- Le modèle combine rigueur statistique et réalisme footballistique  
-- Les résultats sont cohérents avec les performances récentes  
-- L’approche Monte Carlo capture les aléas du sport  
-- Ce modèle est adapté pour des analyses comparatives, dashboards ou contenu web  
-        
+- L’Elo pondéré fournit une mesure fiable de la force réelle des équipes  
+- Le Monte Carlo capture l’incertitude inhérente au football  
+- Le modèle ML (si activé) permet une prédiction plus fine match par match  
+- Ce rapport donne une estimation robuste et réaliste du prochain vainqueur  
+

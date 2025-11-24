@@ -1,0 +1,53 @@
+stage,date,time,team1,team2,group,location
+Group Stage,21/12/2025,20:00,Morocco,Comoros,A,Moulay Abdellah Stadium (Rabat)
+Group Stage,22/12/2025,15:00,Mali,Zambia,A,Mohammed V Stadium (Casablanca)
+Group Stage,22/12/2025,18:00,South Africa,Angola,B,Grand Stadium of Marrakech
+Group Stage,22/12/2025,21:00,Egypt,Zimbabwe,B,Grand Stadium of Agadir
+Group Stage,23/12/2025,13:30,DR Congo,Benin,D,Al Barid Stadium (Rabat)
+Group Stage,23/12/2025,16:00,Senegal,Botswana,D,Grand Stadium of Tangier
+Group Stage,23/12/2025,18:30,Nigeria,Tanzania,C,Fes Sports Complex
+Group Stage,23/12/2025,21:00,Tunisia,Uganda,C,Olympic Stadium of Rabat
+Group Stage,24/12/2025,13:30,Burkina Faso,Equatorial Guinea,E,Mohammed V Stadium (Casablanca)
+Group Stage,24/12/2025,16:00,Algeria,Sudan,E,Moulay El Hassan Stadium (Rabat)
+Group Stage,24/12/2025,18:30,Ivory Coast,Mozambique,F,Grand Stadium of Marrakech
+Group Stage,24/12/2025,21:00,Cameroon,Gabon,F,Grand Stadium of Agadir
+Group Stage,26/12/2025,13:30,Angola,Zimbabwe,B,Grand Stadium of Marrakech
+Group Stage,26/12/2025,16:00,Egypt,South Africa,B,Grand Stadium of Agadir
+Group Stage,26/12/2025,18:30,Zambia,Comoros,A,Mohammed V Stadium (Casablanca)
+Group Stage,26/12/2025,21:00,Morocco,Mali,A,Moulay Abdellah Stadium (Rabat)
+Group Stage,27/12/2025,13:30,Benin,Botswana,D,Olympic Stadium of Rabat
+Group Stage,27/12/2025,16:00,DR Congo,Senegal,D,Grand Stadium of Tangier
+Group Stage,27/12/2025,18:30,Uganda,Tanzania,C,Al Barid Stadium (Rabat)
+Group Stage,27/12/2025,21:00,Nigeria,Tunisia,C,Fes Sports Complex
+Group Stage,28/12/2025,13:30,Gabon,Mozambique,F,Grand Stadium of Agadir
+Group Stage,28/12/2025,16:00,Equatorial Guinea,Sudan,E,Mohammed V Stadium (Casablanca)
+Group Stage,28/12/2025,18:30,Algeria,Burkina Faso,E,Moulay El Hassan Stadium (Rabat)
+Group Stage,28/12/2025,21:00,Cameroon,Ivory Coast,F,Grand Stadium of Marrakech
+Group Stage,29/12/2025,17:00,Egypt,Angola,B,Grand Stadium of Agadir
+Group Stage,29/12/2025,17:00,Zimbabwe,South Africa,B,Grand Stadium of Marrakech
+Group Stage,29/12/2025,20:00,Comoros,Mali,A,Mohammed V Stadium (Casablanca)
+Group Stage,29/12/2025,20:00,Morocco,Zambia,A,Moulay Abdellah Stadium (Rabat)
+Group Stage,30/12/2025,17:00,Nigeria,Uganda,C,Fes Sports Complex
+Group Stage,30/12/2025,17:00,Tanzania,Tunisia,C,Olympic Stadium of Rabat
+Group Stage,30/12/2025,20:00,Botswana,DR Congo,D,El Barid Stadium (Rabat)
+Group Stage,30/12/2025,20:00,Benin,Senegal,D,Grand Stadium of Tangier
+Group Stage,31/12/2025,17:00,Equatorial Guinea,Algeria,E,Moulay El Hassan Stadium (Rabat)
+Group Stage,31/12/2025,17:00,Burkina Faso,Sudan,E,Mohammed V Stadium (Casablanca)
+Group Stage,31/12/2025,20:30,Cameroon,Mozambique,F,Grand Stadium of Agadir
+Group Stage,31/12/2025,20:30,Ivory Coast,Gabon,F,Grand Stadium of Marrakech
+Round of 16,03/01/2026,18:00,1st D,3rd B/E/F,,Grand Stadium of Tangier
+Round of 16,03/01/2026,20:30,2nd A,2nd C,,Mohammed V Stadium (Casablanca)
+Round of 16,04/01/2026,18:00,2nd B,2nd F,,Moulay Abdellah Stadium (Rabat)
+Round of 16,04/01/2026,20:30,1st A,3rd C/D/E,,El Barid Stadium (Rabat)
+Round of 16,05/01/2026,18:00,1st B,3rd A/C/D,,Grand Stadium of Agadir
+Round of 16,05/01/2026,20:30,1st C,3rd 1/B/F,,Fes Sports Complex
+Round of 16,06/01/2026,18:00,1st F,2nd E,,Grand Stadium of Marrakech
+Round of 16,06/01/2026,20:30,1st E,2nd D,,Moulay El Hassan Stadium (Rabat)
+Quarterfinals,09/01/2026,18:00,Winner H1,Winner H2,,Grand Stadium of Tangier
+Quarterfinals,09/01/2026,20:30,Winner H3,Winner H4,,Moulay Abdellah Stadium (Rabat)
+Quarterfinals,10/01/2026,18:00,Winner H5,Winner H7,,Grand Stadium of Marrakech
+Quarterfinals,10/01/2026,20:30,Winner H8,Winner H6,,Grand Stadium of Agadir
+Semifinals,14/01/2026,18:00,Winner Q1,Winner Q3,,Grand Stadium of Tangier
+Semifinals,14/01/2026,20:30,Winner Q4,Winner Q2,,Moulay Abdellah Stadium (Rabat)
+Third Place Playoff,17/01/2026,17:00,Loser SF1,Loser SF2,,Mohammed V Stadium (Casablanca)
+Final,18/01/2026,20:00,Winner SF1,Winner SF2,,Moulay Abdellah Stadium (Rabat)

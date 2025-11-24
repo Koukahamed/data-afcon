@@ -1,4 +1,4 @@
-# AFCON Football Analysis – Canevas README
+# AFCON Football Analysis
 
 ## 📘 Aperçu du projet
 
